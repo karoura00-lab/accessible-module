@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موديول متاح للجميع — اتخاذ القرار تحت الضغط</title>
+<meta name="description" content="موديول تدريبي عربي مبني على قواعد الوصول: تنقل كامل بلوحة المفاتيح، بنية لقارئ الشاشة، تباين عالٍ، وتقليل الحركة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d3b6f'/%3E%3Ccircle cx='16' cy='11' r='3.5' fill='%23fff'/%3E%3Cpath d='M9 16h14M16 16v10M11 26l5-6 5 6' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0f1720; --muted:#4d5d6b; --line:#d8e0e7; --bg:#f3f6f9; --card:#fff;
+    --brand:#0d3b6f; --brand-2:#1668c1; --focus:#b5179e; --ok:#0b6b45; --okbg:#e8f6ef; --bad:#9b2c20; --badbg:#fdeceb;
+    --shadow:0 8px 24px rgba(12,26,40,.09);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Tahoma","Noto Naskh Arabic","Arial",sans-serif;line-height:1.75;font-size:17px;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px;margin:0 auto;padding:22px 18px 60px}
+
+  /* visible focus everywhere */
+  a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid var(--focus);outline-offset:3px;border-radius:6px;
+  }
+  .skip{
+    position:absolute;inset-inline-start:-9999px;top:8px;background:#fff;color:var(--brand);
+    padding:10px 16px;border-radius:10px;border:2px solid var(--brand);font-weight:700;z-index:50;
+  }
+  .skip:focus{inset-inline-start:12px}
+
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+  .titles{max-width:56ch}
+  .eyebrow{font-size:13px;font-weight:700;color:var(--brand-2);letter-spacing:.2px}
+  h1{font-size:clamp(22px,3vw,30px);margin:4px 0 8px;line-height:1.4}
+  .lede{margin:0;color:var(--muted);font-size:15.5px}
+
+  /* accessibility panel */
+  .a11y{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);min-width:240px}
+  .a11y h2{font-size:13px;margin:0 0 8px;color:var(--brand);letter-spacing:.3px}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px}
+  .switch input{width:20px;height:20px;accent-color:var(--brand-2);cursor:pointer}
+  .switch label{cursor:pointer;flex:1}
+
+  main{margin-top:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+  .stepnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .stepnav button{
+    font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);
+    background:#fff;color:var(--brand);cursor:pointer;
+  }
+  .stepnav button[aria-current="step"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .progress{margin:0 0 18px;font-size:13.5px;color:var(--muted)}
+  .progress b{color:var(--ink)}
+  h2.q{font-size:20px;margin:0 0 14px;line-height:1.5}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    font:inherit;font-size:16px;text-align:right;padding:13px 16px;border-radius:12px;border:1.5px solid var(--line);
+    background:#fff;cursor:pointer;display:flex;gap:10px;align-items:flex-start;
+  }
+  .opt:hover{background:#f6f9fd;border-color:var(--brand-2)}
+  .opt .key{
+    flex:0 0 auto;width:26px;height:26px;border-radius:7px;border:1.5px solid var(--line);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)
+  }
+  .opt[aria-pressed="true"]{border-color:var(--brand);background:#eef4fb}
+  .opt.correct{border-color:var(--ok);background:var(--okbg)}
+  .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+  .fb{margin-top:16px;padding:14px 16px;border-radius:12px;font-size:15px;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:var(--okbg);border:1px solid #b9e2cd;color:#0a5b3b}
+  .fb.no{background:var(--badbg);border:1px solid #f0c3bd;color:#7e2318}
+  .fb h3{margin:0 0 4px;font-size:15px}
+  .fb p{margin:0}
+
+  .navrow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{font:inherit;font-size:15px;font-weight:700;padding:11px 18px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--brand);cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  .notes{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:680px){ .notes{grid-template-columns:1fr} }
+  .note{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff;font-size:14px;color:var(--muted)}
+  .note b{display:block;color:var(--ink);margin-bottom:3px}
+  footer{margin-top:26px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+  /* high contrast mode */
+  body.hc{--ink:#000;--muted:#1a1a1a;--line:#000;--bg:#fff;--card:#fff;--brand:#000;--brand-2:#000;--focus:#000;--shadow:none;--okbg:#fff;--badbg:#fff}
+  body.hc .card,body.hc .a11y,body.hc .note{border-width:3px}
+  body.hc .opt{border-width:3px}
+  body.hc .btn{border-width:3px}
+  body.hc .stepnav button[aria-current="step"]{background:#000;color:#fff}
+  body.hc .opt.correct{border-style:double;border-width:5px;background:#fff;color:#000;font-weight:700}
+  body.hc .opt.wrong{border-style:dashed;border-width:5px;background:#fff;color:#000}
+  body.hc .fb.ok,body.hc .fb.no{background:#fff;color:#000;border:3px solid #000}
+  body.hc .progress{color:#000}
+
+  /* reduced motion */
+  body.reduce *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;animation:none !important} }
+  .pulse{animation:soft 2.4s ease-in-out infinite}
+  @keyframes soft{0%,100%{opacity:1}50%{opacity:.55}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<div class="wrap">
+  <header class="top">
+    <div class="titles">
+      <div class="eyebrow">موديول تدريبي · مصمَّم للوصول</div>
+      <h1>اتخاذ القرار تحت الضغط</h1>
+      <p class="lede">
+        أربعة مواقف، وقرار في كل واحد. الموديول كله يعمل بلوحة المفاتيح وحدها، وبقارئ الشاشة،
+        ويمكنك تشغيل التباين العالي أو تقليل الحركة من اللوحة على اليسار — هذه ليست إضافات، هذه طريقة البناء.
+      </p>
+    </div>
+
+    <section class="a11y" aria-labelledby="a11yTitle">
+      <h2 id="a11yTitle">لوحة الوصول</h2>
+      <div class="switch">
+        <label for="hc">تباين عالٍ</label>
+        <input type="checkbox" id="hc" role="switch" aria-describedby="hcHint">
+      </div>
+      <div class="switch">
+        <label for="rm">تقليل الحركة</label>
+        <input type="checkbox" id="rm" role="switch" aria-describedby="rmHint">
+      </div>
+      <p id="hcHint" class="sr">يزيد التباين ويستخدم حدودًا سميكة ويحذف الظلال.</p>
+      <p id="rmHint" class="sr">يوقف كل الانتقالات والحركات في الصفحة.</p>
+      <div class="switch" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px">
+        <label for="big">تكبير الخط</label>
+        <input type="checkbox" id="big" role="switch">
+      </div>
+    </section>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="card">
+      <nav class="stepnav" id="stepnav" aria-label="خطوات الموديول">
+        <button type="button" data-step="1" aria-current="step">الموقف ١</button>
+        <button type="button" data-step="2">الموقف ٢</button>
+        <button type="button" data-step="3">الموقف ٣</button>
+        <button type="button" data-step="4">الموقف ٤</button>
+      </nav>
+
+      <p class="progress" id="progress">الخطوة <b>١</b> من ٤ · <span id="scoreTxt">قرارات صحيحة: ٠</span></p>
+
+      <h2 class="q" id="qtext">—</h2>
+      <p class="sr" id="qhelp">اختر إجابة واحدة. الأسئلة مرتبة، ويمكنك التنقل بين المواقف من أعلى الصفحة.</p>
+      <div class="opts" id="opts" role="group" aria-labelledby="qtext" aria-describedby="qhelp"></div>
+
+      <div class="fb" id="fb" role="status" aria-live="polite"></div>
+
+      <div class="navrow">
+        <button class="btn primary" id="nextBtn" disabled>الموقف التالي ←</button>
+        <button class="btn" id="prevBtn">→ السابق</button>
+        <button class="btn" id="resetBtn">من البداية</button>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note"><b>بلوحة المفاتيح فقط</b> Tab للتنقل، Enter أو مسافة للاختيار، والأسهم بين الخيارات. لا شيء في هذه الصفحة يحتاج ماوس.</div>
+      <div class="note"><b>لقارئ الشاشة</b> عنوان لكل موقف، وصف للحالة، وشرح يُعلن تلقائيًا بعد كل اختيار (aria-live)، وروابط تجاوز في أول الصفحة.</div>
+    </div>
+  </main>
+
+  <footer>
+    عرض توضيحي مستقل: ملف واحد، بلا أي طلب خارجي. المحتوى تعليمي عام عن القرار تحت الضغط.
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA = [
+    {
+      q: 'طلب عميل كبير تغييرًا في المواصفات قبل التسليم بأسبوع. ما أول خطوة؟',
+      o: [
+        { t: 'أوافق فورًا حتى لا أخسر العميل', ok: false, why: 'الموافقة قبل تقدير الأثر تنقل المخاطرة إلى فريقك وتجعل الالتزام غير قابل للتنفيذ.' },
+        { t: 'أفهم الطلب بدقة ثم أقدّر الأثر وأعود بموعد', ok: true, why: 'الفهم ثم التقدير ثم موعد محدد: هذا ما يحمي العلاقة والتنفيذ في الوقت نفسه.' },
+        { t: 'أرفض لأن الموعد قريب', ok: false, why: 'الرفض الفوري يغلق بابًا كان يمكن أن يُفتح بتعديل صغير أو بمرحلة ثانية.' }
+      ]
+    },
+    {
+      q: 'اجتمع عليك ثلاث مهام عاجلة في نفس الساعة. كيف تتصرف؟',
+      o: [
+        { t: 'أبدأ بالأسهل حتى أشعر بالتقدم', ok: false, why: 'السهل أولًا يؤجل الأثقل، وهو غالبًا الأهم. الشعور بالتقدم ليس أولوية.' },
+        { t: 'أحدد الأثر والموعد النهائي لكل مهمة وأرتب عليهما', ok: true, why: 'الترتيب بالأثر والموعد النهائي — لا بالصوت الأعلى ولا بالسهولة — هو القرار الدفاعي الصحيح.' },
+        { t: 'أنتظر حتى يحدد المدير الأولويات', ok: false, why: 'الانتظار استهلاك للوقت. الأفضل أن تذهب إليه بترتيب مقترح ومبرر، لا بسؤال مفتوح.' }
+      ]
+    },
+    {
+      q: 'زميلك في الفريق قصّر في جزء من المهمة، والموعد غدًا. أنت غاضب. ما الأنفع؟',
+      o: [
+        { t: 'أرسل رسالة أكتب فيها انزعاجي', ok: false, why: 'الرسالة وقت الغضب تُقرأ كحكم على الشخص، وتفتح نقاشًا لا يحل الموعد.' },
+        { t: 'أحدد الجزء الناقص وأطلب منه إغلاقه اليوم، وأناقش السبب بعد التسليم', ok: true, why: 'افصل المشكلة عن العلاقة: أغلق ما يخص التسليم الآن، وناقش السبب في وقت أهدأ.' },
+        { t: 'أغلق الناقص بنفسي وأسكت', ok: false, why: 'الإنقاذ المتكرر يخفي المشكلة ويجعلها تتكرر، ويستهلك وقتك دون اتفاق واضح.' }
+      ]
+    },
+    {
+      q: 'ميزانية مشروعك ستُقطع ٣٠٪ الأسبوع القادم. أفضل رد أولي؟',
+      o: [
+        { t: 'أقترح تقليص النطاق مع الحفاظ على الوظائف الأساسية', ok: true, why: 'الخيار الذي يحفظ القيمة أولًا: قلّل النطاق لا الجودة الأساسية، واكتب ما سيُؤجَّل.' },
+        { t: 'أحاول تعويض النقص بالعمل الإضافي', ok: false, why: 'العمل الإضافي حل مؤقت يستهلك الفريق، ولا يُصلح فجوة ميزانية متكررة.' },
+        { t: 'أطلب مهلة قبل أي قرار', ok: false, why: 'المهلة بلا خطة تُقرأ كتعطيل. المهلة المفيدة تأتي مصحوبة بخيارين.' }
+      ]
+    }
+  ];
+
+  var state = { i: 0, answered: false, score: 0, chosen: null };
+
+  var el = {
+    qtext: document.getElementById('qtext'),
+    opts: document.getElementById('opts'),
+    fb: document.getElementById('fb'),
+    progress: document.getElementById('progress'),
+    scoreTxt: document.getElementById('scoreTxt'),
+    next: document.getElementById('nextBtn'),
+    prev: document.getElementById('prevBtn'),
+    reset: document.getElementById('resetBtn'),
+    stepnav: document.getElementById('stepnav'),
+    body: document.body
+  };
+
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+
+  function render(focusFirst) {
+    var d = DATA[state.i];
+    el.qtext.textContent = d.q;
+    el.progress.innerHTML = 'الخطوة <b>' + ar(state.i + 1) + '</b> من ' + ar(DATA.length) + ' · <span id="scoreTxt">قرارات صحيحة: ' + ar(state.score) + '</span>';
+    el.opts.innerHTML = '';
+    el.fb.className = 'fb';
+    el.fb.innerHTML = '';
+    el.next.disabled = !state.answered;
+    el.next.textContent = state.i === DATA.length - 1 ? 'عرض النتيجة' : 'الموقف التالي ←';
+    el.prev.disabled = state.i === 0;
+
+    Array.prototype.forEach.call(el.stepnav.children, function (b, idx) {
+      if (idx === state.i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+
+    d.o.forEach(function (opt, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span class="key" aria-hidden="true">' + ar(idx + 1) + '</span><span>' + opt.t + '</span>';
+      b.addEventListener('click', function () { choose(idx); });
+      b.addEventListener('keydown', function (e) {
+        var list = el.opts.querySelectorAll('.opt');
+        if (e.key === 'ArrowDown') { e.preventDefault(); (list[idx + 1] || list[0]).focus(); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); (list[idx - 1] || list[list.length - 1]).focus(); }
+      });
+      el.opts.appendChild(b);
+    });
+
+    if (focusFirst) el.qtext.setAttribute('tabindex', '-1'), el.qtext.focus();
+  }
+
+  function choose(idx) {
+    if (state.answered) return;
+    var d = DATA[state.i];
+    state.answered = true;
+    state.chosen = idx;
+    var opts = el.opts.querySelectorAll('.opt');
+    Array.prototype.forEach.call(opts, function (b, i) {
+      b.setAttribute('aria-pressed', i === idx ? 'true' : 'false');
+      if (i === d.o.findIndex(function (o) { return o.ok; })) b.classList.add('correct');
+    });
+    if (d.o[idx].ok) state.score++;
+    else opts[idx].classList.add('wrong');
+
+    el.fb.className = 'fb show ' + (d.o[idx].ok ? 'ok' : 'no');
+    el.fb.innerHTML = '<h3>' + (d.o[idx].ok ? 'قرار سليم' : 'قرار يحتاج مراجعة') + '</h3><p>' + d.o[idx].why + '</p>';
+    el.next.disabled = false;
+    el.scoreTxt.textContent = 'قرارات صحيحة: ' + ar(state.score);
+    el.next.focus();
+  }
+
+  el.next.addEventListener('click', function () {
+    if (state.i === DATA.length - 1) {
+      el.qtext.textContent = 'انتهى الموديول';
+      el.opts.innerHTML = '';
+      el.fb.className = 'fb show ok';
+      el.fb.innerHTML = '<h3>نتيجتك: ' + ar(state.score) + ' من ' + ar(DATA.length) + '</h3><p>يمكنك إعادة الموديول من زر «من البداية»، أو التنقل بين المواقف من الأعلى لمراجعة أي قرار.</p>';
+      el.next.disabled = true;
+      return;
+    }
+    state.i++; state.answered = false; state.chosen = null;
+    render(true);
+  });
+
+  el.prev.addEventListener('click', function () {
+    if (state.i === 0) return;
+    state.i--; state.answered = false; state.chosen = null;
+    render(true);
+  });
+
+  el.reset.addEventListener('click', function () {
+    state = { i: 0, answered: false, score: 0, chosen: null };
+    render(true);
+  });
+
+  Array.prototype.forEach.call(el.stepnav.children, function (b, idx) {
+    b.addEventListener('click', function () {
+      state.i = idx; state.answered = false; state.chosen = null; render(true);
+    });
+  });
+
+  /* accessibility panel */
+  var hc = document.getElementById('hc'), rm = document.getElementById('rm'), big = document.getElementById('big');
+  function apply() {
+    el.body.classList.toggle('hc', hc.checked);
+    el.body.classList.toggle('reduce', rm.checked);
+    document.documentElement.style.fontSize = big.checked ? '19px' : '';
+    el.body.style.fontSize = big.checked ? '19px' : '';
+  }
+  [hc, rm, big].forEach(function (c) { c.addEventListener('change', apply); });
+  // respect the OS preference on first load
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { rm.checked = true; }
+  apply();
+
+  render(false);
+  window.__a11y = { state: state, DATA: DATA, choose: choose, render: render };
+})();
+</script>
+</body>
+</html>
